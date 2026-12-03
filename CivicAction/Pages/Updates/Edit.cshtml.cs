@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.IO;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -16,15 +19,25 @@ namespace CivicAction.Pages.Updates
     {
         private readonly CivicAction.Data.CivicActionContext _context;
         private readonly UserManager<AppUser> _userManager;
+        private readonly IWebHostEnvironment _hostEnvironment;
 
-        public EditModel(CivicAction.Data.CivicActionContext context, UserManager<AppUser> userManager)
+        public EditModel(CivicAction.Data.CivicActionContext context, UserManager<AppUser> userManager, IWebHostEnvironment hostEnvironment)
         {
             _context = context;
             _userManager = userManager;
+            _hostEnvironment = hostEnvironment;
         }
 
         [BindProperty]
         public Update Update { get; set; } = default!;
+
+        [BindProperty]
+        public FileViewModel FileUpload { get; set; } = new();
+
+        public class FileViewModel
+        {
+            public IFormFile? FormFile { get; set; }
+        }
 
         public Inclusion Inclusion { get; set; }
 
@@ -66,6 +79,50 @@ namespace CivicAction.Pages.Updates
                 return NotFound();
             }
 
+            var file = FileUpload.FormFile;
+            string? oldFilePath = null;
+            string? newFilePath = null;
+
+            if (file != null && file.Length > 0)
+            {
+                string extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+                string[] allowedExtensions = { ".jpg", ".jpeg", ".png", ".gif" };
+
+                if (!allowedExtensions.Contains(extension))
+                {
+                    ModelState.AddModelError(
+                        "FileUpload.FormFile",
+                        "Only JPG, JPEG, PNG, and GIF files are allowed.");
+
+                    return Page();
+                }
+
+                if (file.Length > 2097152)
+                {
+                    ModelState.AddModelError(
+                        "FileUpload.FormFile",
+                        "Image must be smaller than 2 MB.");
+
+                    return Page();
+                }
+
+                oldFilePath = Update.FilePath;
+
+                string folder = Path.Combine(_hostEnvironment.WebRootPath, "uploadfiles");
+                Directory.CreateDirectory(folder);
+
+                string fileName = $"update-{Update.Id}-{Guid.NewGuid():N}{extension}";
+                newFilePath = Path.Combine(folder, fileName);
+
+                using (var stream = new FileStream(newFilePath, FileMode.Create))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                Update.FilePath = "/uploadfiles/" + fileName;
+            }
+
             if (approved)
             {
                 // This conditional changes the Project's Status to 'Approved' if it doesn't have any more updates
@@ -100,7 +157,6 @@ namespace CivicAction.Pages.Updates
                 }
 
                 inclusion.Hours += Update.Hours;
-                
                 _context.Attach(Update).State = EntityState.Modified;
 
                 try
@@ -118,7 +174,7 @@ namespace CivicAction.Pages.Updates
                         throw;
                     }
                 }
-                
+
 
                 _context.Attach(Update).State = EntityState.Modified;
 
@@ -160,6 +216,23 @@ namespace CivicAction.Pages.Updates
                     }
                 }
             }
+
+            // Delete old image after the database saves
+            if (newFilePath != null && !string.IsNullOrWhiteSpace(oldFilePath))
+            {
+                string oldFileName = Path.GetFileName(oldFilePath);
+
+                string oldPhysicalPath = Path.Combine(
+                    _hostEnvironment.WebRootPath,
+                    "uploadfiles",
+                    oldFileName);
+
+                if (System.IO.File.Exists(oldPhysicalPath))
+                {
+                    System.IO.File.Delete(oldPhysicalPath);
+                }
+            }
+
             return RedirectToPage("./Index");
         }
 
