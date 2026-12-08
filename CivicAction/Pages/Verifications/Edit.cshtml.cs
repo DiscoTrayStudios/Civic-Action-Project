@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using CivicAction.Data;
 using CivicAction.Models;
 
-namespace CivicAction.Pages.Workshops
+namespace CivicAction.Pages.Verifications
 {
     public class EditModel : PageModel
     {
@@ -21,7 +21,7 @@ namespace CivicAction.Pages.Workshops
         }
 
         [BindProperty]
-        public Project Project { get; set; } = default!;
+        public Verification Verification { get; set; } = default!;
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
@@ -30,12 +30,15 @@ namespace CivicAction.Pages.Workshops
                 return NotFound();
             }
 
-            var project =  await _context.Projects.FirstOrDefaultAsync(m => m.Id == id);
-            if (project == null)
+            var verification =  await _context.Verifications.FirstOrDefaultAsync(m => m.Id == id);
+            if (verification == null)
             {
                 return NotFound();
             }
-            Project = project;
+            Verification = verification;
+           ViewData["AdminId"] = new SelectList(_context.Users, "Id", "Id");
+           ViewData["ProjectId"] = new SelectList(_context.Projects, "Id", "Description");
+           ViewData["StudentId"] = new SelectList(_context.Users, "Id", "Id");
             return Page();
         }
 
@@ -48,7 +51,7 @@ namespace CivicAction.Pages.Workshops
                 return Page();
             }
 
-            _context.Attach(Project).State = EntityState.Modified;
+            _context.Attach(Verification).State = EntityState.Modified;
 
             try
             {
@@ -56,7 +59,7 @@ namespace CivicAction.Pages.Workshops
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!ProjectExists(Project.Id))
+                if (!VerificationExists(Verification.Id))
                 {
                     return NotFound();
                 }
@@ -69,9 +72,9 @@ namespace CivicAction.Pages.Workshops
             return RedirectToPage("./Index");
         }
 
-        private bool ProjectExists(int id)
+        private bool VerificationExists(int id)
         {
-            return _context.Projects.Any(e => e.Id == id);
+            return _context.Verifications.Any(e => e.Id == id);
         }
     }
 }

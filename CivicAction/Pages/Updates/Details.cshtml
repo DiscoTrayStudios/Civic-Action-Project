@@ -24,20 +24,29 @@
             @Html.DisplayFor(model => model.Update.Date)
         </dd>
         <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Update.Hours)
+            @Html.DisplayNameFor(model => model.Update.StartTime)
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Update.Hours)
+            @Html.DisplayFor(model => model.Update.StartTime)
         </dd>
-        @if (!string.IsNullOrEmpty(Model.Update.FilePath))
-        {
-            <dt class="col-sm-2">Update Image</dt>
-            <dd class="col-sm-10">
-                <img src="@Model.Update.FilePath"
-                     alt="Update image"
-                     style="max-width: 400px; height: auto;" />
-            </dd>
-        }
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Update.EndTime)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Update.EndTime)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Update.HoursDone)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Update.HoursDone)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Update.Verification)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Update.Verification.Id)
+        </dd>
     </dl>
 </div>
 <div>
