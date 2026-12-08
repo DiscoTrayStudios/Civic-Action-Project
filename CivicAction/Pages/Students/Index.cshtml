@@ -1,40 +1,40 @@
 @page
-@using CivicAction.Data
-@using Microsoft.CodeAnalysis.Elfie.Model.Map
 @model CivicAction.Pages.Students.IndexModel
 
 @{
     ViewData["Title"] = "Index";
 }
 
-
-<h1 style = "margin-top: 30px; margin-bottom: 20px" >Students</h1>
-
+<h1>Index</h1>
 
 <table class="table">
     <thead>
         <tr>
             <th>
-                Name
+                @Html.DisplayNameFor(model => model.Student[0].FirstMidName)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Students[0].Grade)
+                @Html.DisplayNameFor(model => model.Student[0].LastName)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Students[0].School)
+                @Html.DisplayNameFor(model => model.Student[0].Grade)
             </th>
             <th>
-                Total Hours
+                @Html.DisplayNameFor(model => model.Student[0].School)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Student[0].IsAdmin)
             </th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Students) {
+@foreach (var item in Model.Student) {
         <tr>
             <td>
-                <a class="nav-link" asp-page="" asp-route-id="@item.Id">
-                    @Html.DisplayFor(modelItem => item.FirstMidName) @Html.DisplayFor(modelItem => item.LastName)
-                </a>
+                @Html.DisplayFor(modelItem => item.FirstMidName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastName)
             </td>
             <td>
                 @Html.DisplayFor(modelItem => item.Grade)
@@ -42,8 +42,8 @@
             <td>
                 @Html.DisplayFor(modelItem => item.School)
             </td>
-            <td>          
-                @Model.GetHours(item)
+            <td>
+                @Html.DisplayFor(modelItem => item.IsAdmin)
             </td>
         </tr>
 }

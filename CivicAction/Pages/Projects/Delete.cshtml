@@ -25,6 +25,12 @@
             @Html.DisplayFor(model => model.Project.Description)
         </dd>
         <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Project.Hours)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Project.Hours)
+        </dd>
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Project.Organization)
         </dt>
         <dd class="col-sm-10">
@@ -35,6 +41,12 @@
         </dt>
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Project.SiteLocation)
+        </dd>
+        <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.Project.School)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Project.School)
         </dd>
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Project.Start)
@@ -48,20 +60,11 @@
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Project.End)
         </dd>
-        @if (!string.IsNullOrEmpty(Model.Project.FilePath))
-        {
-            <dt class="col-sm-2">Project Image</dt>
-            <dd class="col-sm-10">
-                <img src="@Model.Project.FilePath"
-                    alt="Project image"
-                    style="max-width: 400px; height: auto;" />
-            </dd>
-        }
         <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Project.Status)
+            @Html.DisplayNameFor(model => model.Project.IsApproved)
         </dt>
         <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Project.Status)
+            @Html.DisplayFor(model => model.Project.IsApproved)
         </dd>
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Project.IsWorkshop)
@@ -74,7 +77,7 @@
         </dt>
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Project.IsArchived)
-        </dd>       
+        </dd>
     </dl>
     
     <form method="post">

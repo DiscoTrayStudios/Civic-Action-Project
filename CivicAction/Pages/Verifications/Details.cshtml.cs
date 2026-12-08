@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using CivicAction.Data;
 using CivicAction.Models;
 
-namespace CivicAction.Pages.Workshops
+namespace CivicAction.Pages.Verifications
 {
     public class DetailsModel : PageModel
     {
@@ -19,7 +19,7 @@ namespace CivicAction.Pages.Workshops
             _context = context;
         }
 
-        public Project Project { get; set; } = default!;
+        public Verification Verification { get; set; } = default!;
 
         public async Task<IActionResult> OnGetAsync(int? id)
         {
@@ -28,14 +28,11 @@ namespace CivicAction.Pages.Workshops
                 return NotFound();
             }
 
-            var project = await _context.Projects
-                    .Include(p => p.Inclusions)
-                    .ThenInclude(i => i.Student)
-                    .FirstOrDefaultAsync(m => m.Id == id);
+            var verification = await _context.Verifications.FirstOrDefaultAsync(m => m.Id == id);
 
-            if (project is not null)
+            if (verification is not null)
             {
-                Project = project;
+                Verification = verification;
 
                 return Page();
             }

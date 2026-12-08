@@ -1,7 +1,5 @@
 @using Microsoft.AspNetCore.Identity
 @using CivicAction.Models
-@using CivicAction.Data
-@inject CivicActionContext CivicActionContext
 @inject SignInManager<AppUser> SignInManager
 @inject UserManager<AppUser> UserManager
 
@@ -41,27 +39,21 @@
                             <li class="nav-item">
                                 <a class="nav-link text-white" asp-area="" asp-page="/Students/Index">Students</a>
                             </li>
+
                             <li class="nav-item">
-                                <a class="nav-link text-white" asp-area="" asp-page="/Workshops/Index">Workshops</a>
+                                <a class="nav-link text-white" asp-area="" asp-page="/Verifications/Index">Verifications</a>
                             </li>
                         }
-                        
-                        <li class="nav-item">
-                            <a class="nav-link text-white" asp-area="" asp-page="/Projects/Index">Projects</a>
-                        </li>
-
-                        @if (currentUser != null)
+                        else
                         {
-                            var numUserProj = CivicActionContext.Inclusions.Count(i => i.StudentId == currentUser.Id);
-
-                            @if (currentUser.IsAdmin || numUserProj > 0)
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link text-white" asp-area="" asp-page="/Updates/Index">Updates</a>
-                                </li>
-                            }
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-page="/Projects/Index">Projects</a>
+                            </li>
                         }
 
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-area="" asp-page="/Updates/Index">Updates</a>
+                        </li>
 
                         <li class="nav-item">
                             <form method="post" asp-area="Identity" asp-page="/Account/Logout">

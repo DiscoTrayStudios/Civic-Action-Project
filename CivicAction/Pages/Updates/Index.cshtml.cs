@@ -23,23 +23,13 @@ namespace CivicAction.Pages.Updates
         }
 
         public IList<Update> Update { get;set; } = default!;
-        public AppUser? CurrentUser { get; set; }
 
         public async Task OnGetAsync()
-        {   
-            CurrentUser = await _userManager.GetUserAsync(User);
+        {
             string? userId = _userManager.GetUserId(User);
             IQueryable<Update> updatesIQ = from u in _context.Updates select u;
-            if (!CurrentUser.IsAdmin)
-            {
-                updatesIQ = updatesIQ.Where(u => u.StudentId == userId);
-            }
-            Update = await updatesIQ.Include(u => u.Project).ToListAsync();
-            foreach (Update update in Update)
-            {
-                update.Student = await _userManager.FindByIdAsync(update.StudentId);
-            }
-
+            updatesIQ = updatesIQ.Where(u => u.StudentId == userId);
+            Update = await updatesIQ.Include(u => u.Verification).ToListAsync();
         }
     }
 }
