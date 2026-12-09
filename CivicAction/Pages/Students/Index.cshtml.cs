@@ -13,7 +13,7 @@ namespace CivicAction.Pages.Students
 {
     public class IndexModel : PageModel
     {
-        private readonly CivicAction.Data.CivicActionContext _context;
+        public CivicAction.Data.CivicActionContext _context;
         private readonly UserManager<AppUser> _userManager;
 
         public IndexModel(CivicAction.Data.CivicActionContext context, UserManager<AppUser> userManager)
@@ -22,16 +22,30 @@ namespace CivicAction.Pages.Students
             _userManager = userManager;
         }
 
-        public IList<AppUser> Student { get;set; } = default!;
+        public IList<AppUser> Students { get;set; } = default!;
+        public AppUser? CurrentUser { get; private set; }
+
+        public double GetHours(AppUser appUser)
+        {
+            var updateHours = _context.Updates
+                    .Where(u => u.StudentId == appUser.Id && u.Status == Status.Approved)
+                    .Sum(u => u.Hours);
+
+            var workshopHours = _context.Inclusions
+                    .Where(i => i.Project.IsWorkshop && i.StudentId.Equals(appUser.Id))
+                    .Sum(i => i.Hours);
+
+            return updateHours + workshopHours;
+        }
 
         public async Task<IActionResult> OnGetAsync()
         {
             string? userId = _userManager.GetUserId(User);
-            AppUser? currentUser = await _userManager.FindByIdAsync(userId);
+            CurrentUser = await _userManager.GetUserAsync(User);
 
-            if (currentUser.IsAdmin)
+            if (CurrentUser?.IsAdmin == true)
             {
-                Student = await _context.AppUsers.ToListAsync();
+                Students = await _context.AppUsers.Where(a => a.IsAdmin == false).Include(a => a.Inclusions).ToListAsync();
                 return Page();
             }
             else
