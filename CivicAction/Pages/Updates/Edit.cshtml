@@ -1,4 +1,5 @@
 @page
+@using CivicAction.Models
 @model CivicAction.Pages.Updates.EditModel
 
 @{
@@ -11,13 +12,21 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Update.Title" />
             <input type="hidden" asp-for="Update.Id" />
+            <input type="hidden" asp-for="Update.ProjectId" />
+            <input type="hidden" asp-for="Update.StudentId" />
+            <div class="form-group">
+                <label asp-for="Update.Title" class="control-label">Update Title</label>
+                <input asp-for="Update.Title" class="form-control" />
+                <span asp-validation-for="Update.Title" class="text-danger"></span>
+            </div>
             <div class="form-group">
 <span class="text-danger">*</span>
                 <label asp-for="Update.Description" class="control-label"></label>
-                <input asp-for="Update.Description" class="form-control" aria-required="true"/>
+                <textarea asp-for="Update.Description" class="form-control" aria-required="true" rows="4"></textarea>
                 <span asp-validation-for="Update.Description" class="text-danger"></span>
             </div>
             <div class="form-group">
@@ -27,30 +36,43 @@
                 <span asp-validation-for="Update.Date" class="text-danger"></span>
             </div>
             <div class="form-group">
-<span class="text-danger">*</span>
-                <label asp-for="Update.StartTime" class="control-label"></label>
-                <input asp-for="Update.StartTime" class="form-control" aria-required="true"/>
-                <span asp-validation-for="Update.StartTime" class="text-danger"></span>
+                <label asp-for="Update.Hours" class="control-label"></label>
+                <input asp-for="Update.Hours" class="form-control" />
+                <span asp-validation-for="Update.Hours" class="text-danger"></span>
             </div>
+            @if (!string.IsNullOrEmpty(Model.Update.FilePath))
+            {
+                <p>Current image:</p>
+                <img src="@Model.Update.FilePath"
+                    alt="Current update image"
+                    style="max-width: 300px; height: auto;" />
+            }
             <div class="form-group">
-<span class="text-danger">*</span>
-                <label asp-for="Update.EndTime" class="control-label"></label>
-                <input asp-for="Update.EndTime" class="form-control" aria-required="true"/>
-                <span asp-validation-for="Update.EndTime" class="text-danger"></span>
+                <label asp-for="FileUpload.FormFile" class="control-label">Replace update image</label>
+                <input asp-for="FileUpload.FormFile"
+                    type="file"
+                    class="form-control"
+                    accept="image/*" />
+                <span asp-validation-for="FileUpload.FormFile" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Update.HoursDone" class="control-label"></label>
-                <input asp-for="Update.HoursDone" class="form-control" />
-                <span asp-validation-for="Update.HoursDone" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Update.VerificationId" class="control-label"></label>
-                <select asp-for="Update.VerificationId" class="form-control" asp-items="ViewBag.VerificationId" ></select>
-                <span asp-validation-for="Update.VerificationId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
+            @if (Model.CurrentUser.IsAdmin)
+            {
+                <div class="form-group">
+                    <label asp-for="Update.Feedback" class="control-label"></label>
+                    <textarea asp-for="Update.Feedback" class="form-control" aria-required="false" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" name="status" value="@Status.Approved" class="btn btn-success">Approve</button>
+                    <button type="submit" name="status" value="@Status.Rejected" class="btn btn-danger">Reject</button>
+                </div>
+            }
+            else
+            {
+                <div class="form-group">
+                    <input type="submit" name="status" value="@Status.Pending" class="btn btn-primary" />
+                </div>
+            }
+
         </form>
     </div>
 </div>
