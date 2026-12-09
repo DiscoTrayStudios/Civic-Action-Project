@@ -9,7 +9,8 @@ builder.Services.AddRazorPages();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddDbContext<CivicActionContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("CivicActionContext")
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SmarterASPConnection")
+//    options.UseSqlite(builder.Configuration.GetConnectionString("CivicActionContext")
     ?? throw new InvalidOperationException("Connection string 'CivicActionContext' not found.")));
 
 builder.Services.AddDefaultIdentity<AppUser>(options => 
