@@ -2,6 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using CivicAction.Models;
 using CivicAction.Data;
+using DotNetEnv;
+
+// Load environment variables from .env
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,8 +13,9 @@ builder.Services.AddRazorPages();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddDbContext<CivicActionContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("CivicActionContext")
-    ?? throw new InvalidOperationException("Connection string 'CivicActionContext' not found.")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SmarterASPConnection")
+//    options.UseSqlite(builder.Configuration.GetConnectionString("CivicActionContext")
+    ?? throw new InvalidOperationException("Connection string 'SmarterASPConnection' not found.")));
 
 builder.Services.AddDefaultIdentity<AppUser>(options => 
     options.SignIn.RequireConfirmedAccount = false)
